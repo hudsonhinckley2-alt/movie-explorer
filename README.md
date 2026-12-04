@@ -17,3 +17,9 @@ DS 3500 final project (Visualization track). Streamlit sends requests to a FastA
 ## Test
 
     python -m pytest
+
+## Features
+
+| Member | Feature | What the user can do | Tests |
+| --- | --- | --- | --- |
+| Lam (C) | Genre comparison (`GET /genres`, `GET /genres/compare`) | Pick 2–3 genres and a year range, see avg/median rating and movie count side by side | `tests/test_genres.py` |
