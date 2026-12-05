@@ -139,3 +139,37 @@ def process_movies(config: ProcessConfig):
         "validation_rows_removed": validation_rows_removed,
         "cleaning_report": report,
     }
+
+@app.get("/trends/yearly")
+def get_yearly_trends(
+    genre: str = Query(default="All"),
+    window: int = Query(default=3, ge=1, le=10),
+):
+    key = f"trends:{genre}:{window}"
+
+    def calculate_trends():
+        selected_genre = None if genre == "All" else genre
+        rows = storage.yearly_trends(selected_genre)
+
+        if not rows:
+            return {
+                "genre": genre,
+                "window": window,
+                "points": []
+            }
+
+        df = pd.DataFrame(rows)
+
+        df["rolling_avg"] = (
+            df["avg_rating"].rolling(window, min_periods=1).mean()
+        )
+
+        return {
+            "genre": genre,
+            "window": window,
+            "points": df.astype(object).where(pd.notna(df), None).to_dict(
+                orient="records"
+            )
+        }
+
+    return cache.get_or_set(key, calculate_trends) 
