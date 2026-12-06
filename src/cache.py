@@ -45,3 +45,9 @@ class MovieCache:
         response["cached"] = False
 
         return response
+
+    def clear_pattern(self, pattern):
+        keys = list(self.client.scan_iter(match=pattern))
+        if keys:
+            self.client.delete(*keys)
+        return len(keys)

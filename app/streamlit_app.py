@@ -1,6 +1,7 @@
 import streamlit as st
 
 from genre_compare import render_genre_compare
+from rate_movie import render_rate_movie
 
 import pandas as pd
 import requests
