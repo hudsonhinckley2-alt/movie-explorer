@@ -52,4 +52,4 @@ with tab_b:
 with tab_c:
     render_genre_compare()
 with tab_d:
-    st.write("Rate a movie: coming soon")
+    render_rate_movie()
