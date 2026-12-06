@@ -140,6 +140,64 @@ def process_movies(config: ProcessConfig):
         "cleaning_report": report,
     }
 
+
+# ---------- Member C: genre list + genre comparison ----------
+import json
+
+from src.genres import (
+    compare_genres,
+    list_genres,
+    make_compare_cache_key,
+    validate_compare_request,
+)
+
+CACHE_TTL_SECONDS = 90
+
+
+@app.get("/genres")
+def get_genres():
+    """All genres in the database, used to fill the dropdowns."""
+    key = "genres:all"
+    cached = cache.client.get(key)
+    if cached is not None:
+        logger.info("Cache hit: genres")
+        return {**json.loads(cached), "cached": True}
+
+    response = {"genres": list_genres(storage.db_path)}
+    cache.client.set(key, json.dumps(response), ex=CACHE_TTL_SECONDS)
+    logger.info(f"Listed genres: count={len(response['genres'])}")
+    return {**response, "cached": False}
+
+
+@app.get("/genres/compare")
+def get_genre_comparison(
+    genres: list[str] = Query(..., description="2 or 3 genres, e.g. ?genres=Drama&genres=Comedy"),
+    year_min: int | None = Query(default=None, ge=1800, le=2100),
+    year_max: int | None = Query(default=None, ge=1800, le=2100),
+):
+    """Compare 2-3 genres side by side on the same rating measures."""
+    try:
+        genres = validate_compare_request(
+            genres, list_genres(storage.db_path), year_min, year_max
+        )
+    except ValueError as error:
+        logger.warning(f"Invalid genre comparison: {error}")
+        raise HTTPException(status_code=400, detail=str(error))
+
+    key = make_compare_cache_key(genres, year_min, year_max)
+    cached = cache.client.get(key)
+    if cached is not None:
+        logger.info(f"Cache hit: {key}")
+        return {**json.loads(cached), "cached": True}
+
+    response = {
+        "year_min": year_min,
+        "year_max": year_max,
+        "genres": compare_genres(storage.db_path, genres, year_min, year_max),
+    }
+    cache.client.set(key, json.dumps(response), ex=CACHE_TTL_SECONDS)
+    logger.info(f"Compared genres: {genres}")
+    return {**response, "cached": False}
 @app.get("/trends/yearly")
 def get_yearly_trends(
     genre: str = Query(default="All"),

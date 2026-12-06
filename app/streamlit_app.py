@@ -1,4 +1,7 @@
 import streamlit as st
+
+from genre_compare import render_genre_compare
+
 import pandas as pd
 import requests
 st.title("Movie Explorer")
@@ -46,6 +49,6 @@ with tab_b:
     else:
         st.error("Failed to retrieve yearly trends.")
 with tab_c:
-    st.write("Genre comparison: coming soon")
+    render_genre_compare()
 with tab_d:
     st.write("Rate a movie: coming soon")
