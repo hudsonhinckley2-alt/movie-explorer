@@ -107,3 +107,30 @@ class MovieStorage:
             return result
         finally:
             connection.close()
+
+    def yearly_trends(self, genre=None):
+        connection = get_connection(self.db_path)
+
+        try:
+            query = """
+                SELECT release_year AS year,
+                       AVG(rating) AS avg_rating,
+                       COUNT(*) AS count
+                FROM movies
+                WHERE release_year IS NOT NULL
+            """
+
+            params = []
+
+            if genre is not None:
+                query += " AND genre = ?"
+                params.append(genre)
+
+            query += " GROUP BY release_year ORDER BY release_year"
+
+            rows = connection.execute(query, params).fetchall()
+
+            return [dict(row) for row in rows]
+
+        finally:
+            connection.close()

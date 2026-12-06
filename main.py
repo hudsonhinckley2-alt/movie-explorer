@@ -198,3 +198,36 @@ def get_genre_comparison(
     cache.client.set(key, json.dumps(response), ex=CACHE_TTL_SECONDS)
     logger.info(f"Compared genres: {genres}")
     return {**response, "cached": False}
+@app.get("/trends/yearly")
+def get_yearly_trends(
+    genre: str = Query(default="All"),
+    window: int = Query(default=3, ge=1, le=10),
+):
+    key = f"trends:{genre}:{window}"
+
+    def calculate_trends():
+        selected_genre = None if genre == "All" else genre
+        rows = storage.yearly_trends(selected_genre)
+
+        if not rows:
+            return {
+                "genre": genre,
+                "window": window,
+                "points": []
+            }
+
+        df = pd.DataFrame(rows)
+
+        df["rolling_avg"] = (
+            df["avg_rating"].rolling(window, min_periods=1).mean()
+        )
+
+        return {
+            "genre": genre,
+            "window": window,
+            "points": df.astype(object).where(pd.notna(df), None).to_dict(
+                orient="records"
+            )
+        }
+
+    return cache.get_or_set(key, calculate_trends) 

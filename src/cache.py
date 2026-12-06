@@ -31,3 +31,17 @@ class MovieCache:
         """Remove all cached movie retrievals."""
         self.client.flushdb()
         logger.debug("Invalidated movie cache")
+
+    def get_or_set(self, key, fn, ttl=90):
+        value = self.client.get(key)
+
+        if value is not None:
+            response = json.loads(value)
+            response["cached"] = True
+            return response
+
+        response = fn()
+        self.client.set(key, json.dumps(response), ex=ttl)
+        response["cached"] = False
+
+        return response
