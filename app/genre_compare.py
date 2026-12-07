@@ -20,7 +20,7 @@ def render_genre_compare():
 
     picked = st.multiselect("Genres", all_genres, max_selections=3, key="compare_genres")
     year_min, year_max = st.slider(
-        "Release years", min_value=1900, max_value=2026, value=(1990, 2020), key="compare_years"
+        "Release years", min_value=1900, max_value=2026, value=(1990, 2026), key="compare_years"
     )
 
     if len(picked) < 2:
