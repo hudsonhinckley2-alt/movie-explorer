@@ -229,7 +229,34 @@ def get_yearly_trends(
                 orient="records"
             )
         }
+    return cache.get_or_set(key, calculate_trends)
+@app.get("/movies/filter")
+def filter_movies(
+    genre: str = Query(default="All"),
+    year_min: int = Query(default=1900, ge=1800, le=2100),
+    year_max: int = Query(default=2026, ge=1800, le=2100),
+    min_rating: float = Query(default=0, ge=0, le=10),
+    limit: int = Query(default=50, ge=1, le=500),
+):
+    if year_min > year_max:
+        raise HTTPException(
+            status_code=422,
+            detail="year_min must be less than or equal to year_max"
+        )
 
+    key = f"search:{genre}:{year_min}:{year_max}:{min_rating}:{limit}"
+
+    def calculate_filter():
+        movies = storage.filter_movies(
+            genre, year_min, year_max, min_rating, limit
+        )
+
+        return {
+            "count": len(movies),
+            "movies": movies
+        }
+
+    return cache.get_or_set(key, calculate_filter)
     return cache.get_or_set(key, calculate_trends) 
 
 from pydantic import BaseModel, Field

@@ -134,3 +134,35 @@ class MovieStorage:
 
         finally:
             connection.close()
+
+    def filter_movies(self, genre, year_min, year_max, min_rating, limit):
+        connection = get_connection(self.db_path)
+
+        try:
+            query = """
+                SELECT id, title, release_year, rating, genre
+                FROM movies
+                WHERE release_year BETWEEN ? AND ?
+                AND rating >= ?
+            """
+
+            params = [year_min, year_max, min_rating]
+
+            if genre != "All":
+                query += """
+                    AND instr(
+                        ',' || REPLACE(genre, ' ', '') || ',',
+                        ?
+                    ) > 0
+                """
+                params.append("," + genre.replace(" ", "") + ",")
+
+            query += " ORDER BY rating DESC, id ASC LIMIT ?"
+            params.append(limit)
+
+            rows = connection.execute(query, params).fetchall()
+
+            return [dict(row) for row in rows]
+
+        finally:
+            connection.close()
