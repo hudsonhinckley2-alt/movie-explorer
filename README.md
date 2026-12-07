@@ -22,6 +22,8 @@ DS 3500 final project (Visualization track). Streamlit sends requests to a FastA
 
 | Member | Feature | What the user can do | Tests |
 | --- | --- | --- | --- |
+| Andrew (A) | Movie filtering (`GET /movies/search`) | Filter movies by genre, year range and minimum rating, and view matching movies in a table | `tests/test_filter.py` |
+| Andrew (B) | Yearly trends (`GET /trends/yearly`) | View average ratings and movie release counts by year, filter by genre and adjust the rolling average window (1–10) | `tests/test_trends.py` |
 | Lam (C) | Genre comparison (`GET /genres`, `GET /genres/compare`) | Pick 2–3 genres and a year range, see avg/median rating and movie count side by side | `tests/test_genres.py` |
 
 | D | User ratings (`POST /ratings`, `GET /ratings/{movie_id}`) | Rate a movie 1–10, see its new average and history | `tests/test_ratings.py` |
