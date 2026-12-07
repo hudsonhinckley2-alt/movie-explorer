@@ -1,6 +1,7 @@
 import streamlit as st
 
 from genre_compare import render_genre_compare
+from rate_movie import render_rate_movie
 
 import pandas as pd
 import requests
@@ -114,4 +115,4 @@ with tab_b:
 with tab_c:
     render_genre_compare()
 with tab_d:
-    st.write("Rate a movie: coming soon")
+    render_rate_movie()

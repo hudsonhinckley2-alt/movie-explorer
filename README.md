@@ -24,3 +24,8 @@ DS 3500 final project (Visualization track). Streamlit sends requests to a FastA
 | --- | --- | --- | --- |
 | Lam (C) | Genre comparison (`GET /genres`, `GET /genres/compare`) | Pick 2–3 genres and a year range, see avg/median rating and movie count side by side | `tests/test_genres.py` |
 
+| D | User ratings (`POST /ratings`, `GET /ratings/{movie_id}`) | Rate a movie 1–10, see its new average and history | `tests/test_ratings.py` |
+
+## Ratings and cache invalidation
+
+New rating = (original rating + sum of user ratings) / (1 + number of user ratings). After each rating, `POST /ratings` clears `search:*`, `trends:*`, `compare:*`, `movies:*` and `ratings:{movie_id}`, so the next request returns `"cached": false` with fresh data.

@@ -258,3 +258,46 @@ def filter_movies(
 
     return cache.get_or_set(key, calculate_filter)
     return cache.get_or_set(key, calculate_trends) 
+
+from pydantic import BaseModel, Field
+
+from src.ratings import STALE_CACHE_PATTERNS, add_rating, get_rating_history
+
+
+class RatingIn(BaseModel):
+    movie_id: int
+    user_rating: int = Field(..., ge=1, le=10)
+
+
+@app.post("/ratings")
+def post_rating(body: RatingIn):
+    try:
+        new_avg, num_ratings = add_rating(storage.db_path, body.movie_id, body.user_rating)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+
+    patterns = STALE_CACHE_PATTERNS + [f"ratings:{body.movie_id}"]
+    cleared = sum(cache.clear_pattern(pattern) for pattern in patterns)
+
+    return {
+        "movie_id": body.movie_id,
+        "new_avg_rating": new_avg,
+        "num_user_ratings": num_ratings,
+        "cache_cleared": cleared,
+    }
+
+
+@app.get("/ratings/{movie_id}")
+def get_ratings(movie_id: int):
+    try:
+        get_rating_history(storage.db_path, movie_id)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+
+    def fetch_history():
+        return {
+            "movie_id": movie_id,
+            "ratings": get_rating_history(storage.db_path, movie_id),
+        }
+
+    return cache.get_or_set(f"ratings:{movie_id}", fetch_history)
