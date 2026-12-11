@@ -180,112 +180,6 @@ Keep both terminals running while using the application.
 | Soren (D) | User ratings and cache invalidation | POST /ratings, GET /ratings/{movie_id} | tests/test_ratings.py |
 | Hudson | Shared project setup and dataset integration | Project infrastructure | Existing API integration tests |
 
-### Part A — Movie Filtering (Andrew)
-
-Implemented movie filtering based on genre, release year range,
-minimum rating, and result limit.
-
-- Parameterized SQL queries for filtering movies.
-- FastAPI endpoint with input validation.
-- Streamlit filters and movie detail table.
-- Cached responses based on all filter parameters.
-
-Test cases:
-
-- `test_filter_movies`: Verifies movie filtering results.
-- `test_invalid_year_range`: Verifies that an invalid year range
-  returns an error.
-- `test_filter_cache`: Verifies caching behavior for repeated requests.
-
-Branch: `feature/filter-movies`
-
-Pull Request:
-[#5](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/5)
-
-### Part B — Yearly Trends and Shared Caching (Andrew)
-
-Implemented interactive visualizations for yearly movie ratings
-and release counts, along with a shared caching helper.
-
-- SQL aggregation using average ratings and movie counts by year.
-- Genre-based filtering.
-- Configurable rolling average window from 1 to 10.
-- Line chart for yearly ratings and rolling averages.
-- Bar chart for yearly movie release counts.
-- Shared `get_or_set()` caching helper using fakeredis.
-- Cache keys based on genre and rolling average window.
-
-The rolling average is calculated using pandas' built-in
-`rolling().mean()` function to smooth short-term fluctuations
-and help users identify long-term trends.
-
-Test cases:
-
-- `test_rolling_average`: Verifies yearly aggregation and rolling
-  average calculations using a small controlled dataset.
-- `test_trends_cache`: Verifies cache hits, cache misses, and
-  separate cache entries for different parameters.
-- `test_invalid_window`: Verifies that windows outside the
-  supported range of 1–10 return an error.
-
-Branch: `feature/trend-chart`
-
-Pull Request:
-[#3](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/3)
-
-### Part C — Genre Comparison (Lam)
-
-Implemented side-by-side comparisons of two or three movie genres.
-
-- Dynamic genre list.
-- Optional release year filtering.
-- Average rating, median rating, and movie count comparisons.
-- Support for movies containing multiple genres.
-- Interactive comparison charts and summary statistics.
-- Order-independent caching for genre comparisons.
-
-Test cases:
-
-- `test_split_genres_handles_multi_genre_strings`
-- `test_list_genres`
-- `test_compare_two_genres`
-- `test_compare_with_year_filter`
-- `test_movie_with_several_genres_counts_for_each`
-- `test_compare_rejects_bad_requests`
-- `test_compare_is_cached_and_order_does_not_matter`
-
-Branch: `feature/genre-compare`
-
-Pull Requests:
-[#2](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/2),
-[#6](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/6)
-
-### Part D — User Ratings (Soren)
-
-Implemented functionality that allows users to submit movie
-ratings and view rating history.
-
-- Movie rating submission on a 1–10 scale.
-- Persistent storage of user ratings in SQLite.
-- Recalculation of average movie ratings.
-- Rating history retrieval.
-- Cache invalidation after rating updates.
-- Input validation and unknown movie handling.
-
-Test cases:
-
-- `test_post_rating_updates_average`
-- `test_new_rating_is_saved_in_movies_table`
-- `test_post_clears_cache_and_trends_show_new_rating`
-- `test_unknown_movie_returns_404`
-- `test_rating_out_of_range_returns_422`
-- `test_rating_history_is_cached_and_cleared`
-
-Branch: `feature/add-rating`
-
-Pull Request:
-[#4](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/4)
-
 ### Shared Project Setup (Hudson)
 
 - Established the shared repository using the MP3 movie API.
@@ -392,6 +286,115 @@ The test suite covers:
 - Cache hits and misses
 - Cache invalidation
 - Database persistence
+
+
+### Part A — Movie Filtering (Andrew)
+
+Implemented movie filtering based on genre, release year range,
+minimum rating, and result limit.
+
+- Parameterized SQL queries for filtering movies.
+- FastAPI endpoint with input validation.
+- Streamlit filters and movie detail table.
+- Cached responses based on all filter parameters.
+
+Test cases:
+
+- `test_filter_movies`: Verifies movie filtering results.
+- `test_invalid_year_range`: Verifies that an invalid year range
+  returns an error.
+- `test_filter_cache`: Verifies caching behavior for repeated requests.
+
+Branch: `feature/filter-movies`
+
+Pull Request:
+[#5](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/5)
+
+### Part B — Yearly Trends and Shared Caching (Andrew)
+
+Implemented interactive visualizations for yearly movie ratings
+and release counts, along with a shared caching helper.
+
+- SQL aggregation using average ratings and movie counts by year.
+- Genre-based filtering.
+- Configurable rolling average window from 1 to 10.
+- Line chart for yearly ratings and rolling averages.
+- Bar chart for yearly movie release counts.
+- Shared `get_or_set()` caching helper using fakeredis.
+- Cache keys based on genre and rolling average window.
+
+The rolling average is calculated using pandas' built-in
+`rolling().mean()` function to smooth short-term fluctuations
+and help users identify long-term trends.
+
+Test cases:
+
+- `test_rolling_average`: Verifies yearly aggregation and rolling
+  average calculations using a small controlled dataset.
+- `test_trends_cache`: Verifies cache hits, cache misses, and
+  separate cache entries for different parameters.
+- `test_invalid_window`: Verifies that windows outside the
+  supported range of 1–10 return an error.
+
+Branch: `feature/trend-chart`
+
+Pull Request:
+[#3](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/3)
+
+### Part C — Genre Comparison (Lam)
+
+Implemented side-by-side comparisons of two or three movie genres.
+
+- Dynamic genre list.
+- Optional release year filtering.
+- Average rating, median rating, and movie count comparisons.
+- Support for movies containing multiple genres.
+- Interactive comparison charts and summary statistics.
+- Order-independent caching for genre comparisons.
+
+Test cases:
+
+- `test_split_genres_handles_multi_genre_strings`
+- `test_list_genres`
+- `test_compare_two_genres`
+- `test_compare_with_year_filter`
+- `test_movie_with_several_genres_counts_for_each`
+- `test_compare_rejects_bad_requests`
+- `test_compare_is_cached_and_order_does_not_matter`
+
+Branch: `feature/genre-compare`
+
+Pull Requests:
+[#2](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/2),
+[#6](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/6)
+
+### Part D — User Ratings (Soren)
+
+Implemented functionality that allows users to submit movie
+ratings and view rating history.
+
+- Movie rating submission on a 1–10 scale.
+- Persistent storage of user ratings in SQLite.
+- Recalculation of average movie ratings.
+- Rating history retrieval.
+- Cache invalidation after rating updates.
+- Input validation and unknown movie handling.
+
+Test cases:
+
+- `test_post_rating_updates_average`
+- `test_new_rating_is_saved_in_movies_table`
+- `test_post_clears_cache_and_trends_show_new_rating`
+- `test_unknown_movie_returns_404`
+- `test_rating_out_of_range_returns_422`
+- `test_rating_history_is_cached_and_cleared`
+
+Branch: `feature/add-rating`
+
+Pull Request:
+[#4](https://github.com/hudsonhinckley2-alt/movie-explorer/pull/4)
+
+
 
 ## Collaboration and Version Control
 
